@@ -1,6 +1,7 @@
 import esbuild from "esbuild";
 import process from "process";
 import builtins from "builtin-modules";
+import { copyToVault } from "./copy-to-vault.mjs";
 
 const banner =
 `/*
@@ -10,6 +11,18 @@ if you want to view the source, please visit the github repository of this plugi
 `;
 
 const prod = (process.argv[2] === "production");
+
+// In watch mode, copy the build output into the test vault after every successful rebuild
+const copyToVaultPlugin = {
+	name: "copy-to-vault",
+	setup(build) {
+		build.onEnd((result) => {
+			if (result.errors.length === 0) {
+				copyToVault();
+			}
+		});
+	},
+};
 
 const context = await esbuild.context({
 	banner: {
@@ -38,6 +51,7 @@ const context = await esbuild.context({
 	sourcemap: prod ? false : "inline",
 	treeShaking: true,
 	outfile: "main.js",
+	plugins: prod ? [] : [copyToVaultPlugin],
 });
 
 if (prod) {
