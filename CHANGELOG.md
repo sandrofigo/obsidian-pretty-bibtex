@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-13
+
+### Changed
+
+- Updated the build to esbuild 0.28 and TypeScript 5.9
+- Releases are now built and published automatically
+
+### Removed
+
+- Removed unused imports
+
 ## [2.0.1] - 2024-02-23
 
 ### Removed
