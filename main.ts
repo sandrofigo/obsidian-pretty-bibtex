@@ -1,14 +1,8 @@
 import {
 	App,
-	Editor,
-	MarkdownView,
-	Modal,
-	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
-	WorkspaceItem,
-	WorkspaceLeaf
+	Setting
 } from 'obsidian';
 import {StringHelper} from './StringHelper';
 import {ast as bibTexParserAst, parse as bibTexParserParse} from "@retorquere/bibtex-parser";
@@ -54,7 +48,7 @@ export default class PrettyBibTexPlugin extends Plugin {
 					if (result.entries.length >= 1 && index < result.entries.length - 1)
 						this.addSpacerCodeBlock(codeBlock);
 				});
-			} catch (exception) {
+			} catch {
 				codeBlock.createEl("span", {text: "Invalid BibTeX format!", cls: "bibtex key"});
 			}
 		});
