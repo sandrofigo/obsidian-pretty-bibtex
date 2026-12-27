@@ -27,7 +27,7 @@ export default class PrettyBibTexPlugin extends Plugin {
 				if (result.entries.length == 0)
 					codeBlock.createEl("span", {text: "No valid BibTex entries found!", cls: "bibtex key"});
 
-				const ast = bibTexParserAst(source);
+				const ast = this.settings.sortFieldsAlphabetically ? null : bibTexParserAst(source);
 
 				result.entries.forEach((entry, index) => {
 					codeBlock.createEl("span", {text: `${entry.key}\n`, cls: "bibtex header"});
@@ -35,13 +35,15 @@ export default class PrettyBibTexPlugin extends Plugin {
 					if (this.settings.showType)
 						this.addKeyValueToCodeBlock(codeBlock, "Type", entry.type);
 
-					const desiredOrderOfFields = (ast[index] as Entry).fields.map(f => f.name);
+					const fieldNames = Object.keys(entry.fields);
+					if (ast === null) {
+						fieldNames.sort();
+					} else {
+						const sourceOrder = (ast[index] as Entry).fields.map(f => f.name);
+						fieldNames.sort((a, b) => sourceOrder.indexOf(a) - sourceOrder.indexOf(b));
+					}
 
-					const sortByDesiredOrderOfFields = (a: string, b: string): number => {
-						return desiredOrderOfFields.indexOf(a) - desiredOrderOfFields.indexOf(b);
-					};
-
-					Object.keys(entry.fields).sort(sortByDesiredOrderOfFields).forEach(key => {
+					fieldNames.forEach(key => {
 						this.addKeyValueToCodeBlock(codeBlock, key, entry.fields[key].join(" and "));
 					});
 
@@ -75,10 +77,12 @@ export default class PrettyBibTexPlugin extends Plugin {
 
 interface ISettings {
 	showType: boolean;
+	sortFieldsAlphabetically: boolean;
 }
 
 const DEFAULT_SETTINGS: ISettings = {
-	showType: true
+	showType: true,
+	sortFieldsAlphabetically: false
 }
 
 class SettingTab extends PluginSettingTab {
@@ -103,6 +107,16 @@ class SettingTab extends PluginSettingTab {
 				.setValue(this.plugin.settings.showType)
 				.onChange(async (value) => {
 					this.plugin.settings.showType = value;
+					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl)
+			.setName('Sort fields alphabetically')
+			.setDesc('Turn off to keep fields in the order they appear in the BibTeX source.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.sortFieldsAlphabetically)
+				.onChange(async (value) => {
+					this.plugin.settings.sortFieldsAlphabetically = value;
 					await this.plugin.saveSettings();
 				}));
 	}
