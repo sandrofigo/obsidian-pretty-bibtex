@@ -24,6 +24,10 @@ export default class PrettyBibTexPlugin extends Plugin {
 			try {
 				const result = bibTexParserParse(source);
 
+				// The parser skips malformed entries. Only syntax errors have a line, unresolved @string references don't.
+				if (result.errors.some(error => error.line !== undefined))
+					throw new Error("Malformed BibTeX entry");
+
 				if (result.entries.length == 0)
 					codeBlock.createEl("span", {text: "No valid BibTex entries found!", cls: "bibtex key"});
 
